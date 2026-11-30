@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Are you gay?</title>
+<style>
+  :root {
+    --bg: #fff7fb;
+    --ink: #2a1840;
+    --yes: #7b2ff7;
+    --no: #e8e2f0;
+    --no-ink: #2a1840;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1030;
+      --ink: #fff3fb;
+      --yes: #a874ff;
+      --no: #3a2a57;
+      --no-ink: #fff3fb;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 24px;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 9vw, 5rem);
+    margin: 0 0 2rem;
+    letter-spacing: -0.02em;
+  }
+  .buttons { display: flex; gap: 20px; }
+  button {
+    font: inherit; font-size: 1.3rem; font-weight: 700;
+    padding: 14px 40px; border: 0; border-radius: 999px;
+    cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #yes { background: var(--yes); color: #fff; }
+  #no { background: var(--no); color: var(--no-ink); transition: left .18s ease, top .18s ease; }
+  #no.running { position: fixed; z-index: 5; }
+  #congrats { display: none; background:
+    linear-gradient(180deg,
+      #e40303 0 16.66%, #ff8c00 16.66% 33.33%, #ffed00 33.33% 50%,
+      #008026 50% 66.66%, #004dff 66.66% 83.33%, #750787 83.33% 100%);
+    color: #fff; }
+  #congrats h2 {
+    font-size: clamp(2.2rem, 8vw, 4.5rem); margin: 0 0 1rem;
+    background: rgba(0,0,0,.55); padding: .4em .7em; border-radius: 20px;
+  }
+  #congrats button { background: #fff; color: #222; font-size: 1rem; padding: 10px 28px; }
+</style>
+</head>
+<body>
+  <main class="screen" id="quiz">
+    <h1>Are you gay?</h1>
+    <div class="buttons">
+      <button id="yes">Yes</button>
+      <button id="no">No</button>
+    </div>
+  </main>
+
+  <main class="screen" id="congrats">
+    <h2>Congrats on coming out! 🏳️‍🌈</h2>
+    <button id="again">Start over</button>
+  </main>
+
+<script>
+  const quiz = document.getElementById('quiz');
+  const congrats = document.getElementById('congrats');
+  const no = document.getElementById('no');
+  const yes = document.getElementById('yes');
+
+  function dodge() {
+    const pad = 12;
+    const w = no.offsetWidth, h = no.offsetHeight;
+    const maxX = window.innerWidth - w - pad;
+    const maxY = window.innerHeight - h - pad;
+    let x, y, tries = 0;
+    const yr = yes.getBoundingClientRect();
+    do {
+      x = pad + Math.random() * (maxX - pad);
+      y = pad + Math.random() * (maxY - pad);
+      tries++;
+    } while (tries < 20 && x < yr.right + 20 && x + w > yr.left - 20 && y < yr.bottom + 20 && y + h > yr.top - 20);
+    no.classList.add('running');
+    no.style.left = x + 'px';
+    no.style.top = y + 'px';
+  }
+
+  ['mouseenter', 'pointerdown', 'touchstart', 'focus'].forEach(ev =>
+    no.addEventListener(ev, e => { e.preventDefault(); dodge(); }, { passive: false }));
+  no.addEventListener('click', e => { e.preventDefault(); dodge(); });
+
+  yes.addEventListener('click', () => {
+    quiz.style.display = 'none';
+    congrats.style.display = 'flex';
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    congrats.style.display = 'none';
+    quiz.style.display = 'flex';
+    no.classList.remove('running');
+    no.style.left = no.style.top = '';
+  });
+</script>
+</body>
+</html>
